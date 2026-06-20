@@ -1,0 +1,8 @@
+{
+  "name": "programmers-studio",
+  "version": "1.0.0",
+  "description": "Turn Gemini into a full product dev studio — architects, leads, engineers, QA, DevOps, and PM, with structured workflows from ideation to launch.",
+  "author": { "name": "PiP" },
+  "license": "MIT",
+  "keywords": ["studio", "team", "product", "fullstack", "workflow", "architect", "qa", "devops", "review", "sprint"]
+}
