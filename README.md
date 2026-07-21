@@ -1,107 +1,106 @@
-# Programmer's Studio
+# Programmer's Studio (v2.0)
 
-**Programmer's Studio** 是一個為 Gemini/Antigravity 打造的全功能軟體產品開發工作室插件。它將軟體開發團隊的角色（架構師、領域負責人、工程師、QA、DevOps、產品經理）抽象為一組結構化的 Skills 工作流，引導 AI 協同開發者從零到一完成產品的設計、開發、審查與發布。
+**Programmer's Studio** 是一個為 Gemini/Antigravity 打造的全功能、多角色自主軟體開發工作室插件。它將軟體開發團隊的關鍵角色（指揮官、協調大腦、架構師、領域負責人、工程師、QA、DevOps、產品經理）抽象為一組結構化的 **Skills (工作流)** 與 **Autonomous Subagents (自主代理人)**，實現了需求釐清、自動化任務分派、程式碼實作、多重品質門禁 (Hooks) 攔截與獨立 UAT 自動化驗收的開發閉環。
 
-本插件的靈感來源於 [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)，並針對全端產品開發與 Antigravity 的插件機制進行了全面優化。
-
----
-
-## 🏗️ 核心架構與角色分工 (Skill Tiers)
-
-本系統共包含 28 個 functional skills，劃分為三個決策層級：
-
-### Tier 1 — Architect Skills (策略決策層)
-高層架構與方向決策。
-- **[architect](skills/architect/SKILL.md)**：系統架構決策、技術選型、架構決策記錄 (ADR) 審查。
-- **[product-strategist](skills/product_strategist/SKILL.md)**：需求分析、功能優先級排列與 Scope 管理，內含價值評估矩陣 (VFM)。
-- **[tech-lead](skills/tech_lead/SKILL.md)**：代碼審查標準制定、技術債管理與 Coding Standards 實施。
-
-### Tier 2 — Lead Skills (領域負責人層)
-各專業技術領域的規範與守門人。
-- **[frontend-lead](skills/frontend_lead/SKILL.md)**：前端架構（React/Next.js/Vue/Nuxt）、組件設計模式與效能預算。
-- **[backend-lead](skills/backend_lead/SKILL.md)**：API 設計模式、服務層分層設計與異步任務佇列規範。
-- **[data-lead](skills/data_lead/SKILL.md)**：資料庫選型、Schema 設計、索引策略與 Firestore collection 設計。
-- **[devops-lead](skills/devops_lead/SKILL.md)**：CI/CD 流程、Docker 最佳實踐、環境管理與部署策略。
-- **[qa-lead](skills/qa_lead/SKILL.md)**：自動化測試策略、Bug 嚴重度分級與 Quality Gates 定義。
-- **[security-lead](skills/security_lead/SKILL.md)**：安全審計（OWASP Top 10）、威脅建模（STRIDE）與驗證授權設計。
-
-### Tier 3 — Workflow Skills (執行層)
-具體可執行的工作流程，分為五大類別：
-
-| 類別 | Skills | 說明 |
-| :--- | :--- | :--- |
-| **專案管理 (PM)** | `kickoff`, `plan-sprint`, `create-epic`, `dev-task` | 專案初始化、需求拆分與開發任務執行 |
-| **審查與分析 (Review)** | `code-review`, `arch-review`, `perf-audit`, `security-audit`, `tech-debt`, `scope-check` | 代碼審查、效能與安全審計、技術債與 Scope Creep 監控 |
-| **品質與測試 (QA)** | `test-plan`, `test-gen`, `smoke-check` | 測試計畫制定、測試代碼生成與快速冒煙測試 |
-| **發布與部署 (Release)** | `release-check`, `changelog`, `hotfix` | 發布前檢查清單、自動 Changelog 生成與緊急修復 |
-| **設計與文件 (Design)** | `api-design`, `db-design`, `reverse-doc`, `retro` | API 與 DB Schema 設計、逆向文件生成與 Sprint 回顧 |
-| **Firebase 特定** | `firebase-rules-review` | Firebase 安全規則（Security Rules）審查 |
+本插件的靈感來源於 [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)，並針對全端產品開發與 Antigravity 的多代理人協作機制進行了全面優化。
 
 ---
 
-## 🚀 核心開發工作流 (Standard Workflow)
+## 📥 安裝與啟用指南
 
-建議在日常開發中遵循以下五個階段的工作流：
+本插件支援全域載入，請在目標主機上執行以下步驟進行安裝：
 
-### 階段一：啟動與盤點 (Discovery)
-1. 進入專案目錄，執行 `kickoff` 來偵測技術棧並建立專案上下文。
-2. 使用 `reverse-doc` 掃描既有代碼以自動生成系統架構圖與 API 文件。
+### 1. 複製專案
+在終端機中複製儲存庫：
+```bash
+git clone https://github.com/PingpowerTW/Programmer-s-Studio-.git
+```
 
-### 階段二：需求拆分與規劃 (Design)
-1. 收到新功能需求時，呼叫 `create-epic` 將需求拆分為 Epics → User Stories → Tasks。
-2. 呼叫 `plan-sprint` 將 Tasks 估算工時（T-Shirt sizing）並排入當前 Sprint。
-3. 若涉及架構或 DB 變更，呼叫 `api-design`、`db-design` 或 `arch-review` 產出設計規格書。
+### 2. 放置於全域插件目錄
+將複製下來的資料夾更名為 `programmers-studio` 並移至 Antigravity 插件目錄下：
+- **Windows 系統路徑**：
+  `C:\Users\<您的使用者名稱>\.gemini\config\plugins\programmers-studio`
+- **macOS / Linux 系統路徑**：
+  `~/.gemini/config/plugins/programmers-studio`
 
-### 階段三：實作與開發 (Build)
-1. 使用 `dev-task` 開始執行特定的 task。該工作流會引導你建立 `feature/` 分支、實作代碼、編寫測試並進行提交（提交訊息需符合 Conventional Commits 規範）。
-2. 在實作新功能的同時，遵守**童子軍法則 (Boy Scout Rule)**，順手清理程式碼中的小技術債。
+> **重要目錄結構確認**：
+> ```text
+> programmers-studio/
+> ├── plugin.json
+> ├── README.md
+> ├── agents/             # Sentinel, Orchestrator, Auditor 代理人設定
+> ├── skills/             # 28 個 functional skills 描述
+> ├── hooks/              # 自動化安全與合規校驗腳本 (.js)
+> └── docs/templates/     # 專案規則、PRD、ADR 範本
+> ```
 
-### 階段四：代碼審查與品質守門 (Test)
-1. 發起 PR 前，執行 `smoke-check` 進行本地類型檢查、Lint 與冒煙測試。
-2. 呼叫 `code-review` 對變更檔案進行 8 大維度的結構化審查，並分類為 🔴 Critical、🟡 Medium、🟢 Low。
-3. 若有必要，可分別呼叫 `perf-audit` 檢查 N+1 查詢與記憶體洩漏，或呼叫 `security-audit` 進行依賴漏洞掃描。
-
-### 階段五：發布與回顧 (Release & Retro)
-1. 發布前，執行 `release-check` 逐一驗證測試覆蓋率、遷移腳本與回滾計畫。
-2. 執行 `changelog` 自動從 Conventional Commits 解析並產出發布日誌。
-3. Sprint 結束後，執行 `retro` 蒐集團隊 Feedback，追蹤上次 Action Items，並更新 Velocity 趨勢指標。
+### 3. 重啟會話
+安裝完成後，重啟或開啟一個全新的 Antigravity 會話。系統啟動時會自動偵測 `plugin.json`，並成功載入所有 Skills 與 Subagents。
 
 ---
 
-## ⚙️ 專案級配置 (GEMINI.md & .studio/)
+## 🏗️ 團隊架構與角色職責
 
-為了使插件正常運作，應在專案根目錄下配置以下內容：
+### Tier 0 — Command & Orchestration (指揮與調度層)
+- **[sentinel](agents/sentinel/agent.json) (專案指揮官)**：第一線需求接觸。負責釐清使用者模糊需求並產出任務書 `BRIEFING.md`。
+- **[orchestrator](agents/orchestrator/agent.json) (協調大腦)**：將目標拆解為 Milestones 與 Tasks (`plan.md`)，循序調度 Lead 執行並追蹤狀態。
+- **[auditor](agents/auditor/agent.json) (品質稽核員)**：獨立驗收門禁。**絕不撰寫代碼**，專職運行測試與對照 Acceptance Criteria 判定 `PASS` 或 `REJECT` 退件。
 
-### 1. GEMINI.md
-專案級別的開發規則文件。你可以直接從此插件的 [GEMINI-template.md](docs/templates/GEMINI-template.md) 複製範本至專案根目錄並命名為 `GEMINI.md`。它定義了該專案的技術棧、程式碼規範、Git 分支命名慣例，以及團隊的決策框架：
-- **ADL 優先順序**：`Stability > Explainability > Reusability > Scalability > Novelty`。
-- **VFM 價值評分表**：評估新增功能或改動是否具備足夠價值（Score >= 50 始可執行）。
+### Tier 1 — Directors (策略決策層)
+- **[architect](skills/architect/SKILL.md)**：架構決策與選型，審查 ADR 決策書。
+- **[product-strategist](skills/product_strategist/SKILL.md)**：商業邏輯與 VFM（價值評估）矩陣控管。
+- **[tech-lead](skills/tech_lead/SKILL.md)**：制定 Code 規範與技術債評估。
 
-### 2. .studio/ 狀態資料夾
-用於持久化儲存當前專案的開發狀態，結構如下：
-```
-.studio/
-├── stage.txt           # 當前開發階段 (discovery | design | build | test | release)
-├── review-mode.txt     # 審查模式 (full | lean | solo)
-├── backlog/            # 需求池 (Epics & Stories markdown)
-├── sprints/            # Sprint 規劃與 retro 文件
-├── adrs/               # 系統架構決策記錄 (ADR)
-└── reviews/            # Code review 報告
-```
-
-你可以透過修改 `.studio/stage.txt` 或 `.studio/review-mode.txt` 來動態調整 AI 的審查行為與開發階段。
+### Tier 2 — Leads (領域負責人)
+- **[frontend-lead](skills/frontend_lead/SKILL.md)**：前端 React/Next.js/Vue/Nuxt 狀態與效能把關。
+- **[backend-lead](skills/backend_lead/SKILL.md)**：後端 API 設計、MVC 架構與緩存策略。
+- **[data-lead](skills/data_lead/SKILL.md)**：資料庫選型、Schema 設計與 Migration 策略。
+- **[devops-lead](skills/devops_lead/SKILL.md)**：CI/CD 流程、Docker 實踐與 Secrets 控管。
+- **[qa-lead](skills/qa_lead/SKILL.md)**：測試覆蓋率（強制 80% 門檻）與 Bug 分級。
+- **[security-lead](skills/security_lead/SKILL.md)**：OWASP Top 10 安全審計。
 
 ---
 
-## 📥 安裝與載入
+## 🚀 核心協作工作流 (Teamwork Workflow)
 
-本插件為全域級別插件，請將所有檔案放置於以下路徑：
-```
-~/.gemini/config/plugins/programmers-studio/
-├── plugin.json
-└── skills/
-    ├── architect/
-    ├── product_strategist/
-    ...
-```
-放置完成後，重新啟動 Antigravity 工作階段，系統將會自動載入並啟用這 28 個 skills。
+若要啟動全自動的多代理人開發流程，請在專案中執行以下兩階段工作流：
+
+### 階段一：對話式需求釐清 (Phase 1)
+在對話框中輸入：
+> `/teamwork-preview`
+
+1. AI 會扮演 `product-manager` 與 `sentinel` 向你提出 3-5 個關鍵問題（釐清技術棧、驗收條件與開發範疇）。
+2. 對話完畢後，AI 會在 `.studio/memory/prompt_draft.md` 中產出需求草案。
+
+### 階段二：全自動開發與驗收 (Phase 2)
+當你確認草案內容無誤後，輸入：
+> `/teamwork-launch`
+
+1. **Sentinel** 啟動並產出 `.studio/memory/BRIEFING.md`（專案任務書）。
+2. **Orchestrator** 拆解任務至 `.studio/memory/plan.md`，並開始調度背景 Subagents。
+3. Subagents 各司其職完成程式碼後，**Auditor** 接手執行測試與 AC 核對：
+   - 驗收通過：宣告 Victory 🏆 並更新專案狀態為 `release`。
+   - 驗收失敗：給予 Reject 反饋並發派修復任務給 Orchestrator（最多 2 輪重試）。
+
+---
+
+## 🛡️ 自動化驗收門禁 (Hooks)
+
+本插件於 `hooks/` 目錄下定義了三個生產級品質防禦門禁。系統在寫入檔案或推送前會自動呼叫：
+
+1. **[validate-secrets.js](hooks/validate-secrets.js) (機密靜態掃描器)**：
+   - 自動掃描程式碼內容，防止包含 OpenAI、Google API 金鑰、或明文 DB 密碼 URL 被提交至 GitHub。
+2. **[validate-db-migrations.js](hooks/validate-db-migrations.js) (資料庫遷移校驗器)**：
+   - 靜態解析 SQL DDL，禁止包含 `DROP TABLE`、`DROP DATABASE` 等破壞性動作，並驗證 Schema 名稱是否以 `YYYYMMDD` 格式日期開頭。
+3. **[validate-api-schema.js](hooks/validate-api-schema.js) (API 契約校驗器)**：
+   - 驗證 OpenAPI YAML 語法結構，以及 TypeScript 型別聲明的括號完整度，防止前後端型別不對稱。
+
+---
+
+## ⚙️ 新專案端配置說明 (GEMINI.md)
+
+要在任何新專案中啟用此 Studio 插件：
+
+1. 將此插件內的 [GEMINI-template.md](docs/templates/GEMINI-template.md) 複製到你的新專案根目錄，並命名為 `GEMINI.md`。
+2. 開啟對話會話並輸入 `執行 kickoff`，系統會自動在專案目錄下建立 `.studio/` 目錄以追蹤專案狀態。
+3. 使用 `/teamwork-preview` 開始你的第一個功能開發。
