@@ -73,7 +73,7 @@
 為了使插件正常運作，應在專案根目錄下配置以下內容：
 
 ### 1. GEMINI.md
-專案級別的開發規則文件。它定義了該專案的技術棧、程式碼規範、Git 分支命名慣例，以及團隊的決策框架：
+專案級別的開發規則文件。你可以直接從此插件的 [GEMINI-template.md](docs/templates/GEMINI-template.md) 複製範本至專案根目錄並命名為 `GEMINI.md`。它定義了該專案的技術棧、程式碼規範、Git 分支命名慣例，以及團隊的決策框架：
 - **ADL 優先順序**：`Stability > Explainability > Reusability > Scalability > Novelty`。
 - **VFM 價值評分表**：評估新增功能或改動是否具備足夠價值（Score >= 50 始可執行）。
 
